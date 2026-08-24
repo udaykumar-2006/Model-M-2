@@ -12,11 +12,17 @@ from src.ranking import DEFAULT_WEIGHTS
 recommender: CropSellerRecommender | None = None
 
 
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     global recommender
+#     recommender = CropSellerRecommender()
+#     recommender.save_artifacts()
+#     yield
+#     recommender = None
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global recommender
     recommender = CropSellerRecommender()
-    recommender.save_artifacts()
     yield
     recommender = None
 
