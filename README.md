@@ -1,8 +1,8 @@
 # Crop Seller Recommendation System
 
-FastAPI application that recommends crop sellers from the provided CSV dataset. It uses a two-stage recommendation flow:
+FastAPI application that recommends crop farmers from the provided CSV dataset. It uses a two-stage recommendation flow:
 
-1. Filter sellers by `crop_type` and retrieve geographically nearby sellers with `sklearn.neighbors.NearestNeighbors`.
+1. Filter farmers by `crop_type` and retrieve geographically nearby farmers with `sklearn.neighbors.NearestNeighbors`.
 2. Rank candidates with a weighted score using distance, rating, price, order count, and availability.
 
 No supervised model is used because the dataset has no user history or target label.
@@ -73,3 +73,5 @@ availability = 0.05
 ```
 
 The weights sum to `1.0`, and every score is normalized so higher is better.
+
+Returned recommendations include `Farmer_id` and `Farmer_name` from the CSV.

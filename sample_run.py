@@ -16,7 +16,8 @@ if __name__ == "__main__":
     print("Top-5 recommendations for Potato in Karimnagar, Telangana")
     for index, seller in enumerate(recommendations, start=1):
         print(
-            f"{index}. Seller {seller['seller_id']} | {seller['city']}, {seller['state']} | "
+            f"{index}. Farmer {seller['Farmer_name']} ({seller['Farmer_id']}) | "
+            f"{seller['city']}, {seller['state']} | "
             f"{seller['distance_km']} km | Rating {seller['rating']} | "
             f"Rs {seller['rate_per_kg']}/kg | Orders {seller['num_orders']} | "
             f"Availability {seller['quantity_available_kg']} kg | Score {seller['recommendation_score']}"

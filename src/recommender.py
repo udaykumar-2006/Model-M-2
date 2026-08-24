@@ -35,13 +35,13 @@ class CropSellerRecommender:
         candidate_k = max(top_k, int(candidate_k))
 
         if self.df.empty:
-            return [], {}, "No seller data is available after validation."
+            return [], {}, "No farmer data is available after validation."
 
         crop_key = normalize_name(crop_type)
         crop_candidates = self.df[self.df["crop_type"].map(normalize_name) == crop_key].copy()
         if crop_candidates.empty:
             crops = ", ".join(sorted(self.df["crop_type"].unique()))
-            return [], {}, f"No sellers found for crop '{crop_type}'. Available crops: {crops}"
+            return [], {}, f"No farmers found for crop '{crop_type}'. Available crops: {crops}"
 
         user_lat, user_lon, matched_city, error = resolve_city_coordinates(self.locations, state, city)
         if error:
@@ -83,7 +83,7 @@ class CropSellerRecommender:
         recommendations = []
         for row in ranked.to_dict(orient="records"):
             row["explanation"] = (
-                f"Seller {row['seller_id']} was recommended for {row['crop_type']} because it is "
+                f"Farmer {row['Farmer_name']} ({row['Farmer_id']}) was recommended for {row['crop_type']} because they are "
                 f"{row['distance_km']} km from {matched_city}, has a {row['rating']}/5 rating, "
                 f"charges Rs {row['rate_per_kg']}/kg, has {row['num_orders']} orders, and "
                 f"{row['quantity_available_kg']} kg available."
@@ -93,7 +93,7 @@ class CropSellerRecommender:
         metrics = self.evaluate_recommendations(pd.DataFrame(recommendations), crop_type)
         message = None
         if len(crop_candidates) < top_k:
-            message = f"Only {len(crop_candidates)} seller(s) found for crop '{crop_type}'."
+            message = f"Only {len(crop_candidates)} farmer(s) found for crop '{crop_type}'."
         elif len(recommendations) < top_k:
             message = f"Only {len(recommendations)} recommendation(s) could be returned."
 
@@ -110,13 +110,13 @@ class CropSellerRecommender:
                 and (result["distance_km"] >= 0).all()
                 and result["recommendation_score"].is_monotonic_decreasing
                 and (result["quantity_available_kg"] > 0).all()
-                and result["seller_id"].is_unique
+                and result["Farmer_id"].is_unique
             ),
-            "all_recommended_sellers_sell_requested_crop": bool(
+            "all_recommended_farmers_sell_requested_crop": bool(
                 (result["crop_type"].map(normalize_name) == normalize_name(crop_type)).all()
             ),
             "scores_sorted_descending": bool(result["recommendation_score"].is_monotonic_decreasing),
-            "no_duplicate_sellers": bool(result["seller_id"].is_unique),
+            "no_duplicate_farmers": bool(result["Farmer_id"].is_unique),
             "average_distance_km": round(float(result["distance_km"].mean()), 2),
             "average_rating": round(float(result["rating"].mean()), 2),
             "minimum_distance_km": round(float(result["distance_km"].min()), 2),

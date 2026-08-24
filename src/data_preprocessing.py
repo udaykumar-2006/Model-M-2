@@ -4,7 +4,8 @@ import pandas as pd
 
 
 REQUIRED_COLUMNS = [
-    "seller_id",
+    "Farmer_id",
+    "Farmer_name",
     "state",
     "city",
     "latitude",
@@ -17,8 +18,23 @@ REQUIRED_COLUMNS = [
 ]
 
 
+def _normalize_farmer_columns(df: pd.DataFrame) -> pd.DataFrame:
+    rename_map = {
+        "seller_id": "Farmer_id",
+        "Seller_id": "Farmer_id",
+        "Seller_ID": "Farmer_id",
+        "Farmer ID": "Farmer_id",
+        "Farmer_ID": "Farmer_id",
+        "farmer_id": "Farmer_id",
+        "Farmer Name": "Farmer_name",
+        "farmer_name": "Farmer_name",
+        "farmer name": "Farmer_name",
+    }
+    return df.rename(columns={column: rename_map[column] for column in df.columns if column in rename_map})
+
+
 def load_and_validate_data(csv_path: str | Path) -> tuple[pd.DataFrame, dict]:
-    df = pd.read_csv(csv_path)
+    df = _normalize_farmer_columns(pd.read_csv(csv_path))
     missing_columns = [column for column in REQUIRED_COLUMNS if column not in df.columns]
     if missing_columns:
         raise ValueError(f"Dataset is missing required columns: {missing_columns}")
@@ -26,7 +42,7 @@ def load_and_validate_data(csv_path: str | Path) -> tuple[pd.DataFrame, dict]:
     before_count = len(df)
     df = df.copy()
 
-    text_columns = ["seller_id", "state", "city", "crop_type"]
+    text_columns = ["Farmer_id", "Farmer_name", "state", "city", "crop_type"]
     for column in text_columns:
         df[column] = df[column].astype("string").str.strip()
 
@@ -42,7 +58,8 @@ def load_and_validate_data(csv_path: str | Path) -> tuple[pd.DataFrame, dict]:
         df[column] = pd.to_numeric(df[column], errors="coerce")
 
     df = df.dropna(subset=REQUIRED_COLUMNS)
-    df = df[df["seller_id"] != ""]
+    df = df[df["Farmer_id"] != ""]
+    df = df[df["Farmer_name"] != ""]
     df = df[df["state"] != ""]
     df = df[df["city"] != ""]
     df = df[df["crop_type"] != ""]
@@ -52,7 +69,7 @@ def load_and_validate_data(csv_path: str | Path) -> tuple[pd.DataFrame, dict]:
     df = df[df["num_orders"] >= 0]
     df = df[df["rate_per_kg"] > 0]
     df = df[df["quantity_available_kg"] > 0]
-    df = df.drop_duplicates(subset=["seller_id", "crop_type"], keep="first")
+    df = df.drop_duplicates(subset=["Farmer_id", "crop_type"], keep="first")
 
     df["num_orders"] = df["num_orders"].round().astype(int)
     df["quantity_available_kg"] = df["quantity_available_kg"].round().astype(int)
@@ -62,6 +79,6 @@ def load_and_validate_data(csv_path: str | Path) -> tuple[pd.DataFrame, dict]:
         "rows_loaded": before_count,
         "rows_available": len(df),
         "rows_removed": before_count - len(df),
-        "seller_id_unique": bool(df["seller_id"].is_unique),
+        "farmer_id_unique": bool(df["Farmer_id"].is_unique),
     }
     return df, summary
