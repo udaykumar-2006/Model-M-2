@@ -118,7 +118,8 @@ def crops():
 def locations():
     engine = get_recommender()
     rows = engine.locations[["state", "latitude", "longitude"]].to_dict(orient="records")
-    return {"count": len(rows), "locations": rows}
+    states = sorted(set(row["state"] for row in rows))
+    return {"count": len(rows), "locations": states}
 
 @app.get("/city/{state}")
 def cities(state: str):
