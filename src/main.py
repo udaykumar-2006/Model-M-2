@@ -114,12 +114,18 @@ def crops():
     return {"crops": sorted(engine.df["crop_type"].unique())}
 
 
-@app.get("/locations")
+@app.get("/state")
 def locations():
     engine = get_recommender()
-    rows = engine.locations[["state", "city", "latitude", "longitude"]].to_dict(orient="records")
+    rows = engine.locations[["state", "latitude", "longitude"]].to_dict(orient="records")
     return {"count": len(rows), "locations": rows}
 
+@app.get("/city/{state}")
+def cities(state: str):
+    engine = get_recommender()
+    rows = engine.locations[engine.locations["state"] == state][["city"]].to_dict(orient="records")
+    cityes=[row["city"] for row in rows]
+    return {"count": len(rows), "cities": cityes}
 
 @app.get("/recommend")
 def recommend_get(
